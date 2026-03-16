@@ -7,6 +7,8 @@ https://www.kaggle.com/datasets/lakshmi25npathi/imdb-dataset-of-50k-movie-review
 
 - rename dataset to imdb_dataset.csv
 - move dataset into ./data
+- create conda env
+- pip install -r requirements.txt (if needed)
 
 cmds : 
 - git init
