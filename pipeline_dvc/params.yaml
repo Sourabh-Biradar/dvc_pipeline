@@ -1,0 +1,24 @@
+data:
+     csv_file_path : ./data/imdb_dataset.csv
+     test_set_ratio : 0.3
+     random_state : 38
+     train_csv_save_path : ./data/train.csv
+     test_csv_save_path : ./data/test.csv
+
+
+features:
+     vectorizer : count-vectorizer
+     train_feats_save_path : ./data/train.joblib
+     test_feats_save_path : ./data/test.joblib
+
+
+train:
+     penalty: l2
+     C : 1.0
+     solver : 'lbfgs'
+     model_save_path : ./model/model.joblib
+
+
+evaluate:
+     metric : accuracy
+     results_save_path : ./data/result.yaml
