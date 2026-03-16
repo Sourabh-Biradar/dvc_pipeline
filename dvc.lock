@@ -1,0 +1,118 @@
+schema: '2.0'
+stages:
+  prepare_data:
+    cmd: python ./prepare_data.py
+    deps:
+    - path: ./data/imdb_dataset.csv
+      hash: md5
+      md5: 308443a50e5c993e7b8a1cdb95750026
+      size: 66212309
+    - path: ./prepare_data.py
+      hash: md5
+      md5: 5e176cf2a4e05487bcfa857c8fa5df47
+      size: 885
+    params:
+      params.yaml:
+        data:
+          csv_file_path: ./data/imdb_dataset.csv
+          test_set_ratio: 0.3
+          random_state: 38
+          train_csv_save_path: ./data/train.csv
+          test_csv_save_path: ./data/test.csv
+    outs:
+    - path: ./data/test.csv
+      hash: md5
+      md5: cb68ff20a852b2d787957972fdc2a5b9
+      size: 19807543
+    - path: ./data/train.csv
+      hash: md5
+      md5: 5c2dc441431f972372bc878e28ead3db
+      size: 46504795
+  make_feats:
+    cmd: python ./make_feats.py
+    deps:
+    - path: ./data/test.csv
+      hash: md5
+      md5: cb68ff20a852b2d787957972fdc2a5b9
+      size: 19807543
+    - path: ./data/train.csv
+      hash: md5
+      md5: 5c2dc441431f972372bc878e28ead3db
+      size: 46504795
+    - path: ./make_feats.py
+      hash: md5
+      md5: 641164d2c97a1c89c90a21a4f9fbfdd1
+      size: 940
+    params:
+      params.yaml:
+        features:
+          vectorizer: count-vectorizer
+          train_feats_save_path: ./data/train.joblib
+          test_feats_save_path: ./data/test.joblib
+    outs:
+    - path: ./data/test.joblib
+      hash: md5
+      md5: a373faa94928d8e104589705810e012f
+      size: 15789787
+    - path: ./data/train.joblib
+      hash: md5
+      md5: 97b9f03c0c726de37a4d577a973df7d3
+      size: 37439187
+  train:
+    cmd: python ./train.py
+    deps:
+    - path: ./data/test.joblib
+      hash: md5
+      md5: a373faa94928d8e104589705810e012f
+      size: 15789787
+    - path: ./data/train.csv
+      hash: md5
+      md5: 5c2dc441431f972372bc878e28ead3db
+      size: 46504795
+    - path: ./train.py
+      hash: md5
+      md5: 4b07fc0a335e278af764e2ea29118000
+      size: 727
+    params:
+      params.yaml:
+        train:
+          penalty: l2
+          C: 1.0
+          solver: lbfgs
+          model_save_path: ./model/model.joblib
+    outs:
+    - path: ./model/model.joblib
+      hash: md5
+      md5: 9cd364ddafde3deba36512d1eb26c5ea
+      size: 701823
+  evaluate:
+    cmd:
+    - python ./eval.py
+    - cat ./data/result.yaml
+    deps:
+    - path: ./data/test.csv
+      hash: md5
+      md5: cb68ff20a852b2d787957972fdc2a5b9
+      size: 19807543
+    - path: ./data/test.joblib
+      hash: md5
+      md5: a373faa94928d8e104589705810e012f
+      size: 15789787
+    - path: ./eval.py
+      hash: md5
+      md5: 591e3057aa71f797550b7d974e25433d
+      size: 924
+    - path: ./model/model.joblib
+      hash: md5
+      md5: 9cd364ddafde3deba36512d1eb26c5ea
+      size: 701823
+    params:
+      params.yaml:
+        evaluate:
+          metric: accuracy
+          results_save_path: ./data/result.yaml
+    outs:
+    - path: ./data/result.yaml
+      hash: md5
+      md5: 19be0da4a7b372af931b15f2ab5868ef
+      size: 29
